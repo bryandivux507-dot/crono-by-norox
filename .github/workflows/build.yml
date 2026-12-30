@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -11,7 +13,6 @@ jobs:
         with: { gradle-version: '8.7' }
       - run: unzip -o chrono-flottant.zip
       - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chrono-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk --title "Crono by Norox"
+        env:
+          GH_TOKEN: ${{ github.token }}
